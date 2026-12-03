@@ -30,7 +30,11 @@ jobs:
       - name: Install dependencies
         run: uv sync --frozen
 
+      # 一部のリポジトリが失敗しても、取得できた分はコミットする（docs/adr/0003）。
+      # 失敗の判定は最後のステップで行う
       - name: Ingest GitHub data
+        id: ingest
+        continue-on-error: true
         run: uv run python ingest/github_pipeline.py
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -53,3 +57,9 @@ jobs:
           git commit -m "data: ingest $(date -u +%F)"
           git pull --rebase
           git push
+
+      - name: Fail if ingestion had failures
+        if: steps.ingest.outcome == 'failure'
+        run: |
+          echo "::error::取り込みに失敗したリポジトリがあります。ジョブサマリーを確認してください"
+          exit 1

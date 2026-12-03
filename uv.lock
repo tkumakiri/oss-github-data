@@ -407,12 +407,14 @@ source = { virtual = "." }
 dependencies = [
     { name = "dlt", extra = ["filesystem", "parquet"] },
     { name = "pyyaml" },
+    { name = "requests" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "dlt", extras = ["filesystem", "parquet"], specifier = ">=1.32.0" },
     { name = "pyyaml", specifier = ">=6.0.4" },
+    { name = "requests", specifier = ">=2.34.2" },
 ]
 
 [[package]]
